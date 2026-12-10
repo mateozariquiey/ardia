@@ -15,7 +15,7 @@ use gpui::{
 
 use crate::msg::Msg;
 use crate::popovers::toast_motion::{self, IconMotion, Pose};
-use crate::primitives::a11y::Accessible;
+use crate::primitives::a11y::{Accessible, Role};
 use crate::primitives::icons::{Icon, IconElement, symbol_icon};
 use crate::primitives::sheets::{
     TOAST_ICON, TOAST_ICON_BOX, chip_button, chip_button_focusable, toast_capsule,
@@ -930,7 +930,9 @@ fn toast_card(
         )
     };
     let emit = c.emit.clone();
+    let spoken = toast.message.replace('\n', " ");
     card.id(SharedString::from(format!("toast:{id}")))
+        .a11y_raw(announced_role(toast), spoken)
         .debug_selector(|| "toast".into())
         .occlude()
         .when(hoverable, |card| {
@@ -958,6 +960,13 @@ fn toast_card(
         .opacity(pose.opacity)
         .top(px(pose.dy))
         .into_any_element()
+}
+
+fn announced_role(toast: &Toast) -> Role {
+    match toast.kind {
+        ToastKind::Error => Role::Alert,
+        ToastKind::Info | ToastKind::Undo => Role::Status,
+    }
 }
 
 thread_local! {
